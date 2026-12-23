@@ -1,11 +1,4 @@
-import {
-  View,
-  TextInput,
-  Text,
-  Pressable,
-  StyleSheet,
-  ActivityIndicator,
-} from "react-native";
+import { View, TextInput, Text, Pressable, StyleSheet, ActivityIndicator } from "react-native";
 import { Formik } from "formik";
 import * as yup from "yup";
 import useSubmitReview from "../../hooks/useSubmitReview";
@@ -24,13 +17,15 @@ const ReviewForm = ({ selectedShop, setReviewFormVisible }) => {
   // Handle review form submit
   const onSubmit = (values) => {
     const reviewSubmitted = handleSubmitReview(
-      selectedShop.fsq_id,
-      selectedShop.name,
-      selectedShop.location.address || "No address available.",
+      selectedShop.properties.place_id,
+      selectedShop.properties.name,
+      selectedShop.properties.formatted ||
+        selectedShop.properties.address_line1 ||
+        "No address available.",
       values.reviewText,
       () => {
         setReviewFormVisible(false);
-      }
+      },
     );
     if (reviewSubmitted) {
       addNotification("Review submitted successfully!", "success");
@@ -46,21 +41,12 @@ const ReviewForm = ({ selectedShop, setReviewFormVisible }) => {
         validationSchema={reviewValidationSchema}
         onSubmit={(values) => onSubmit(values)}
       >
-        {({
-          handleChange,
-          handleBlur,
-          handleSubmit,
-          values,
-          errors,
-          touched,
-        }) => (
+        {({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
           <View>
             <TextInput
               style={[
                 styles.input,
-                touched.reviewText && errors.reviewText
-                  ? styles.inputError
-                  : null,
+                touched.reviewText && errors.reviewText ? styles.inputError : null,
               ]}
               placeholder="Write your review here..."
               placeholderTextColor="#BDB3A0"
@@ -80,10 +66,7 @@ const ReviewForm = ({ selectedShop, setReviewFormVisible }) => {
                   <Text style={styles.buttonText}>Submit Review</Text>
                 )}
               </Pressable>
-              <Pressable
-                style={styles.cancelButton}
-                onPress={() => setReviewFormVisible(false)}
-              >
+              <Pressable style={styles.cancelButton} onPress={() => setReviewFormVisible(false)}>
                 <Text style={styles.buttonText}>Cancel</Text>
               </Pressable>
             </View>

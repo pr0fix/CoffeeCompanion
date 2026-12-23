@@ -1,29 +1,24 @@
 import axios from "axios";
-import { FOURSQUARE_BASE_URL, headers } from "./foursquareConfig";
+import { BASE_URL, headers } from "./placesConfig";
 
 // Constants
-const QUERY = "coffee";
-const RADIUS = 2000;
-const LIMIT = 50;
-const SORT = "POPULARITY";
-// category id's from Foursquare Places API documentation for Cafes, Coffee, and Tea Houses & Coffee Shops
-const CATEGORIES = "63be6904847c3692a84b9bb6,4bf58dd8d48988d1e0931735";
+const CATEGORIES = "catering.cafe";
 
-// Fetch coffee shops from Foursquare Places API
+// Fetch coffee shops
 const fetchCoffeeShops = async (latitude, longitude) => {
   try {
-    const response = await axios.get(`${FOURSQUARE_BASE_URL}/search`, {
+    const response = await axios.get(`${BASE_URL}/places`, {
       headers,
       params: {
-        ll: `${latitude},${longitude}`,
-        query: QUERY,
-        radius: RADIUS,
-        limit: LIMIT,
-        sort: SORT,
         categories: CATEGORIES,
+        filter: `circle:${longitude},${latitude},2000`,
+        bias: `proximity:${longitude},${latitude}`,
+        limit: 50,
       },
     });
-    return response.data.results;
+    return response.data.features.filter(
+      ({ properties }) => typeof properties.name === "string" && properties.name.trim().length > 0,
+    );
   } catch (error) {
     console.error("Error fetching coffee shops:", error);
     return [];

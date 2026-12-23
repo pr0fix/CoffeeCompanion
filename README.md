@@ -4,7 +4,7 @@ CoffeeCompanion is your go-to mobile app for finding nearby coffee shops!
 
 ## Features
 
-- **Nearby coffee shops on map**: Fetches coffee shops near your location from the Foursquare Places API, showing them on the map as points of interest.
+- **Nearby coffee shops on map**: Fetches coffee shops near your location from the Geoapify Places API, showing them on the map as points of interest.
 - **Create an account**: Sign up for free to unlock the benefits of CoffeeCompanion.
 - **Review your favorite coffee shops**: Share your thoughts and reviews of your favorite coffee shops for others to see and interact with.
 - **Add coffee shops to favorites**: Save coffee shops to your personal favorites list for quick access.
@@ -43,7 +43,7 @@ CoffeeCompanion is your go-to mobile app for finding nearby coffee shops!
    FIREBASE_MESSAGING_SENDER_ID=<your_firebase_sender_id>
    FIREBASE_APP_ID=<your_firebase_app_id>
    FIREBASE_DB_URL=<your_firebase_realtime_db_url>
-   FOURSQUARE_API_KEY=<your_foursquare_api_key>
+   PLACES_API_KEY=<your_places_api_key>
    ```
 5. Start the development server:
    ```bash
@@ -92,7 +92,7 @@ CoffeeCompanion is built using the following technologies:
 
 - **Location & Mapping**:
   - Expo Location
-  - Foursquare Places API
+  - Geoapify
   - React Native Maps
   - React Native Map Clustering
 

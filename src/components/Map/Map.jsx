@@ -5,7 +5,6 @@ import MapView from "react-native-map-clustering";
 import * as Location from "expo-location";
 import Icon from "react-native-vector-icons/FontAwesome";
 import fetchCoffeeShops from "../../api/fetchCoffeeShops";
-import fetchCoffeeShopPhotos from "../../api/fetchCoffeeShopPhotos";
 import CoffeeShopBottomSheet from "./CoffeeShopBottomSheet";
 import { useNotification } from "../../contexts/NotificationContext";
 import {
@@ -40,17 +39,32 @@ const initialRegion = {
   longitudeDelta: 0.0221,
 };
 
+const clusterDefaults = {
+  clusteringEnabled: true,
+  spiralEnabled: true,
+  animationEnabled: true,
+  preserveClusterPressBehavior: false,
+  tracksViewChanges: false,
+  radius: Dimensions.get("window").width * 0.06,
+  maxZoom: 20,
+  minZoom: 1,
+  minPoints: 2,
+  extent: 512,
+  nodeSize: 64,
+  edgePadding: { top: 50, left: 50, right: 50, bottom: 50 },
+  clusterTextColor: "#FFFFFF",
+  spiderLineColor: "#FF0000",
+  superClusterRef: {},
+  mapRef: () => {},
+  onClusterPress: () => {},
+  onMarkersChange: () => {},
+  onRegionChangeComplete: () => {},
+};
+
 // Fetch coffee shops with photos from the Foursquare API
 const getCoffeeShopsWithPhotos = async (latitude, longitude) => {
   const shops = await fetchCoffeeShops(latitude, longitude);
-  if (shops) {
-    return Promise.all(
-      shops.map(async (shop) => {
-        const photos = await fetchCoffeeShopPhotos(shop.fsq_id);
-        return { ...shop, photos };
-      })
-    );
-  }
+  return shops.map((shop) => ({ ...shop, photos: [] }));
 };
 
 // Map component
@@ -132,13 +146,11 @@ const Map = () => {
   // Create markers for each coffee shop
   const coffeeShopMarkers = coffeeShops.map((shop) => (
     <Marker
-      key={shop.fsq_id}
+      key={shop.properties.place_id}
       coordinate={{
-        latitude: shop.geocodes.main.latitude,
-        longitude: shop.geocodes.main.longitude,
+        latitude: shop.properties.lat,
+        longitude: shop.properties.lon,
       }}
-      title={shop.name}
-      description={shop.location.address || "No address available"}
       onPress={() => handleMarkerPress(shop)}
       tracksViewChanges={false}
     >
@@ -160,7 +172,7 @@ const Map = () => {
         <MapView
           style={styles.map}
           customMapStyle={customMapStyle}
-          provider="google"
+          provider={undefined}
           loadingEnabled={true}
           region={region}
           showsUserLocation={true}

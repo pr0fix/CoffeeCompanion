@@ -1,6 +1,6 @@
 import axios from "axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { FOURSQUARE_BASE_URL, headers } from "./foursquareConfig";
+import { BASE_URL, headers } from "./placesConfig";
 
 // Constants
 const CACHE_PREFIX = "photos_";
@@ -51,7 +51,7 @@ const fetchCoffeeShopPhotos = async (shopId) => {
 
     // Fetch photos from Foursquare API
     const response = await axios.get(
-      `${FOURSQUARE_BASE_URL}/${shopId}/photos`,
+      `${BASE_URL}/${shopId}/photos`,
       {
         headers,
         params: { classifications: CLASSIFICATIONS },

@@ -1,9 +1,6 @@
 import React, { useState } from "react";
 import { Text, StyleSheet, Image, Pressable, View } from "react-native";
-import BottomSheet, {
-  BottomSheetFlatList,
-  BottomSheetView,
-} from "@gorhom/bottom-sheet";
+import BottomSheet, { BottomSheetFlatList, BottomSheetView } from "@gorhom/bottom-sheet";
 import { useUser } from "../../contexts/UserContext";
 import useHandleFavorites from "../../hooks/useHandleFavorites";
 import ReviewForm from "../Review/ReviewForm";
@@ -16,16 +13,10 @@ const PhotoSection = ({ photos }) => (
     <Text style={styles.sectionHeader}>Photos</Text>
     {photos && photos.length > 0 ? (
       photos.map((photo) => (
-        <Image
-          key={photo.id}
-          source={{ uri: photo.url }}
-          style={styles.photo}
-        />
+        <Image key={photo.id} source={{ uri: photo.url }} style={styles.photo} />
       ))
     ) : (
-      <Text style={styles.noDataText}>
-        No photos available for this coffee shop.
-      </Text>
+      <Text style={styles.noDataText}>No photos available for this coffee shop.</Text>
     )}
   </View>
 );
@@ -43,67 +34,48 @@ const ReviewSection = ({ reviews }) => (
 );
 
 // Component for footer with a togglable review form
-const ListFooter = ({
-  user,
-  selectedShop,
-  reviewFormVisible,
-  setReviewFormVisible,
-}) =>
+const ListFooter = ({ user, selectedShop, reviewFormVisible, setReviewFormVisible }) =>
   user ? (
     reviewFormVisible ? (
-      <ReviewForm
-        selectedShop={selectedShop}
-        setReviewFormVisible={setReviewFormVisible}
-      />
+      <ReviewForm selectedShop={selectedShop} setReviewFormVisible={setReviewFormVisible} />
     ) : (
       <View style={styles.buttonContainer}>
-        <Pressable
-          style={styles.toggleReviewForm}
-          onPress={() => setReviewFormVisible(true)}
-        >
+        <Pressable style={styles.toggleReviewForm} onPress={() => setReviewFormVisible(true)}>
           <Text style={styles.toggleReviewFormText}>Write a review</Text>
         </Pressable>
       </View>
     )
   ) : (
     <View style={styles.noAccessContainer}>
-      <Text style={styles.noAccessText}>
-        Please sign in to see and write reviews.
-      </Text>
+      <Text style={styles.noAccessText}>Please sign in to see and write reviews.</Text>
     </View>
   );
 
 // CoffeeShopBottomSheet component
-const CoffeeShopBottomSheet = ({
-  selectedShop,
-  bottomSheetRef,
-  snapPoints,
-}) => {
+const CoffeeShopBottomSheet = ({ selectedShop, bottomSheetRef, snapPoints }) => {
   const [reviewFormVisible, setReviewFormVisible] = useState(false);
   const { user, reviews, favorites } = useUser();
   const { handleAddFavorite, handleRemoveFavorite } = useHandleFavorites();
 
+  const shopId = selectedShop?.properties?.place_id;
+  const shopName = selectedShop?.properties?.name ?? "Coffee shop";
+  const shopAddress =
+    selectedShop?.properties?.formatted ??
+    selectedShop?.properties?.address_line1 ??
+    "No address available.";
+
   // Filtered reviews for the selected shop
-  const filteredReviews = reviews.filter(
-    (review) => review?.shopId === selectedShop?.fsq_id
-  );
+  const filteredReviews = reviews.filter((review) => review?.shopId === shopId);
 
   // Check if the selected shop is in the user's favorites
-  const isFavorite = favorites?.some(
-    (favorite) => favorite.id === selectedShop?.fsq_id
-  );
+  const isFavorite = favorites?.some((favorite) => favorite.id === shopId);
 
   // Function to handle adding/removing the shop from favorites
   const handleFavoritePress = async () => {
     if (isFavorite) {
-      await handleRemoveFavorite(user.uid, selectedShop.fsq_id);
+      await handleRemoveFavorite(user.uid, shopId);
     } else {
-      await handleAddFavorite(
-        user.uid,
-        selectedShop.fsq_id,
-        selectedShop.name,
-        selectedShop.location.address
-      );
+      await handleAddFavorite(user.uid, shopId, shopName, shopAddress);
     }
   };
 
@@ -119,14 +91,6 @@ const CoffeeShopBottomSheet = ({
     >
       {selectedShop && (
         <>
-          <BottomSheetView style={styles.bottomSheetHeader}>
-            <ShopHeader
-              selectedShop={selectedShop}
-              user={user}
-              isFavorite={isFavorite}
-              onPressFavoriteButton={handleFavoritePress}
-            />
-          </BottomSheetView>
           <BottomSheetFlatList
             data={[
               { type: "photos", data: selectedShop.photos },
@@ -140,13 +104,15 @@ const CoffeeShopBottomSheet = ({
               )
             }
             keyExtractor={(item, index) => item.type + index}
-            ListFooterComponent={
-              <ListFooter
-                user={user}
-                selectedShop={selectedShop}
-                reviewFormVisible={reviewFormVisible}
-                setReviewFormVisible={setReviewFormVisible}
-              />
+            ListHeaderComponent={
+              <View style={styles.bottomSheetHeader}>
+                <ShopHeader
+                  selectedShop={selectedShop}
+                  user={user}
+                  isFavorite={isFavorite}
+                  onPressFavoriteButton={handleFavoritePress}
+                />
+              </View>
             }
           />
         </>
@@ -160,8 +126,9 @@ const styles = StyleSheet.create({
     backgroundColor: "#F4ECE3",
   },
   bottomSheetHeader: {
+    width: "100%",
     padding: 20,
-    alignItems: "center",
+    alignItems: "stretch",
   },
   sectionHeader: {
     fontSize: 20,

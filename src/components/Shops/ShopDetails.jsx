@@ -8,7 +8,7 @@ const ShopDetails = () => {
 
   if (!shop) return <Text>404 no coffee shop found...</Text>;
 
-  const photos = shop.photos.map((photo) => ({
+  const photos = (shop.photos ?? []).map((photo) => ({
     id: photo.id,
     url: photo.url,
   }));
@@ -20,7 +20,7 @@ const ShopDetails = () => {
       ) : (
         <Image style={styles.photo} source={DEFAULT_IMAGE} />
       )}
-      <Text>{shop.name}</Text>
+      <Text>{shop.properties?.name || "Cafe"}</Text>
     </View>
   );
 };

@@ -5,12 +5,7 @@ import { TouchableOpacity } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 
 // Renders the header for bottom sheet with shop name, address, distance and favorite button.
-const ShopHeader = ({
-  selectedShop,
-  user,
-  isFavorite,
-  onPressFavoriteButton,
-}) => {
+const ShopHeader = ({ selectedShop, user, isFavorite, onPressFavoriteButton }) => {
   const navigation = useNavigation();
 
   const onHeaderPress = () => {
@@ -23,38 +18,30 @@ const ShopHeader = ({
 
   return (
     <View style={styles.shopHeader}>
-      <View style={{ flex: 1 }}>
-        <TouchableOpacity
-          style={styles.pressableHeader}
-          onPress={onHeaderPress}
-        >
-          <Text style={styles.shopName}>{selectedShop.name}</Text>
-          <Text style={styles.shopAddress}>
-            {selectedShop.location.address || "No address available."}
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <TouchableOpacity onPress={onHeaderPress}>
+          <Text style={styles.shopName} numberOfLines={2}>
+            {selectedShop.properties.name || "Coffee shop"}
           </Text>
-          <Text style={styles.distance}>
-            {formatDistance(selectedShop.distance)}
+          <Text style={styles.shopAddress} numberOfLines={2}>
+            {selectedShop.properties.address_line2 ||
+              selectedShop.properties.street ||
+              "No address available."}
           </Text>
+          <Text style={styles.distance}>{formatDistance(selectedShop.properties.distance)}</Text>
         </TouchableOpacity>
       </View>
-      {user && (
-        <FavoriteButton
-          onPress={onPressFavoriteButton}
-          isFavorite={isFavorite}
-        />
-      )}
+      {user && <FavoriteButton onPress={onPressFavoriteButton} isFavorite={isFavorite} />}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   shopHeader: {
+    width: "100%",
     flexDirection: "row",
     alignItems: "center",
     marginBottom: 5,
-  },
-  pressableHeader: {
-    marginRight: "auto",
   },
   shopName: {
     fontSize: 20,
