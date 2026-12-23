@@ -3,6 +3,7 @@ import FavoriteButton from "../Favorites/FavoriteButton";
 import formatDistance from "../../utils/formatDistance";
 import { TouchableOpacity } from "react-native";
 import { useNavigation } from "@react-navigation/native";
+import formatShopAddress from "../../utils/formatShopAddress";
 
 // Renders the header for bottom sheet with shop name, address, distance and favorite button.
 const ShopHeader = ({ selectedShop, user, isFavorite, onPressFavoriteButton }) => {
@@ -24,9 +25,7 @@ const ShopHeader = ({ selectedShop, user, isFavorite, onPressFavoriteButton }) =
             {selectedShop.properties.name || "Coffee shop"}
           </Text>
           <Text style={styles.shopAddress} numberOfLines={2}>
-            {selectedShop.properties.address_line2 ||
-              selectedShop.properties.street ||
-              "No address available."}
+            {formatShopAddress(selectedShop.properties)}
           </Text>
           <Text style={styles.distance}>{formatDistance(selectedShop.properties.distance)}</Text>
         </TouchableOpacity>

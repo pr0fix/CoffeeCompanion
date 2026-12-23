@@ -3,6 +3,7 @@ import { Formik } from "formik";
 import * as yup from "yup";
 import useSubmitReview from "../../hooks/useSubmitReview";
 import { useNotification } from "../../contexts/NotificationContext";
+import formatShopAddress from "../../utils/formatShopAddress";
 
 // Validation schema for review form
 const reviewValidationSchema = yup.object().shape({
@@ -19,9 +20,7 @@ const ReviewForm = ({ selectedShop, setReviewFormVisible }) => {
     const reviewSubmitted = handleSubmitReview(
       selectedShop.properties.place_id,
       selectedShop.properties.name,
-      selectedShop.properties.formatted ||
-        selectedShop.properties.address_line1 ||
-        "No address available.",
+      formatShopAddress(selectedShop.properties),
       values.reviewText,
       () => {
         setReviewFormVisible(false);

@@ -58,10 +58,8 @@ const clusterDefaults = {
   onRegionChangeComplete: () => {},
 };
 
-// Fetch coffee shops with photos from the Foursquare API
+// Fetch coffee shops with photos from the Geoapify
 const getCoffeeShopsWithPhotos = async (latitude, longitude) => {
-  if (!USE_FOURSQUARE) return [];
-
   const shops = await fetchCoffeeShops(latitude, longitude);
   return shops.map((shop) => ({ ...shop, photos: [] }));
 };

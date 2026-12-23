@@ -1,11 +1,12 @@
 import React, { useState } from "react";
 import { Text, StyleSheet, Image, Pressable, View } from "react-native";
-import BottomSheet, { BottomSheetFlatList, BottomSheetView } from "@gorhom/bottom-sheet";
+import BottomSheet, { BottomSheetFlatList } from "@expo/ui/community/bottom-sheet";
 import { useUser } from "../../contexts/UserContext";
 import useHandleFavorites from "../../hooks/useHandleFavorites";
 import ReviewForm from "../Review/ReviewForm";
 import ShopHeader from "./ShopHeader";
 import ReviewsList from "../Review/ReviewsList";
+import formatShopAddress from "../../utils/formatShopAddress";
 
 // Component for displaying photos section
 const PhotoSection = ({ photos }) => (
@@ -59,10 +60,7 @@ const CoffeeShopBottomSheet = ({ selectedShop, bottomSheetRef, snapPoints }) => 
 
   const shopId = selectedShop?.properties?.place_id;
   const shopName = selectedShop?.properties?.name ?? "Coffee shop";
-  const shopAddress =
-    selectedShop?.properties?.formatted ??
-    selectedShop?.properties?.address_line1 ??
-    "No address available.";
+  const shopAddress = formatShopAddress(selectedShop?.properties);
 
   // Filtered reviews for the selected shop
   const filteredReviews = reviews.filter((review) => review?.shopId === shopId);
@@ -82,16 +80,16 @@ const CoffeeShopBottomSheet = ({ selectedShop, bottomSheetRef, snapPoints }) => 
   return (
     <BottomSheet
       ref={bottomSheetRef}
-      index={0}
+      index={-1}
       snapPoints={snapPoints}
       enablePanDownToClose
-      keyboardBehavior="interactive"
-      keyboardBlurBehavior="restore"
       backgroundStyle={styles.bottomSheet}
     >
       {selectedShop && (
         <>
           <BottomSheetFlatList
+            nestedScrollEnabled
+            style={{ flex: 1 }}
             data={[
               { type: "photos", data: selectedShop.photos },
               { type: "reviews", data: filteredReviews },
@@ -113,6 +111,14 @@ const CoffeeShopBottomSheet = ({ selectedShop, bottomSheetRef, snapPoints }) => 
                   onPressFavoriteButton={handleFavoritePress}
                 />
               </View>
+            }
+            ListFooterComponent={
+              <ListFooter
+                user={user}
+                selectedShop={selectedShop}
+                reviewFormVisible={reviewFormVisible}
+                setReviewFormVisible={setReviewFormVisible}
+              />
             }
           />
         </>
