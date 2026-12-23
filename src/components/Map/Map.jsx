@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Alert, Linking, SafeAreaView, StyleSheet, View } from "react-native";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { StyleSheet, View, Dimensions } from "react-native";
 import { Marker } from "react-native-maps";
 import MapView from "react-native-map-clustering";
 import * as Location from "expo-location";
@@ -8,10 +8,7 @@ import fetchCoffeeShops from "../../api/fetchCoffeeShops";
 import fetchCoffeeShopPhotos from "../../api/fetchCoffeeShopPhotos";
 import CoffeeShopBottomSheet from "./CoffeeShopBottomSheet";
 import { useNotification } from "../../contexts/NotificationContext";
-import {
-  getUserLocation,
-  requestLocationPermission,
-} from "../../utils/getUserLocation";
+import { getUserLocation, requestLocationPermission } from "../../utils/getUserLocation";
 
 // Removes any default POIs and markings that come with Google Maps
 const customMapStyle = [
@@ -40,17 +37,43 @@ const initialRegion = {
   longitudeDelta: 0.0221,
 };
 
+const clusterDefaults = {
+  clusteringEnabled: true,
+  spiralEnabled: true,
+  animationEnabled: true,
+  preserveClusterPressBehavior: false,
+  tracksViewChanges: false,
+  radius: Dimensions.get("window").width * 0.06,
+  maxZoom: 20,
+  minZoom: 1,
+  minPoints: 2,
+  extent: 512,
+  nodeSize: 64,
+  edgePadding: { top: 50, left: 50, right: 50, bottom: 50 },
+  clusterTextColor: "#FFFFFF",
+  spiderLineColor: "#FF0000",
+  superClusterRef: {},
+  mapRef: () => {},
+  onClusterPress: () => {},
+  onMarkersChange: () => {},
+  onRegionChangeComplete: () => {},
+};
+
+const USE_FOURSQUARE = false;
+
 // Fetch coffee shops with photos from the Foursquare API
 const getCoffeeShopsWithPhotos = async (latitude, longitude) => {
+  if (!USE_FOURSQUARE) return [];
+
   const shops = await fetchCoffeeShops(latitude, longitude);
-  if (shops) {
-    return Promise.all(
-      shops.map(async (shop) => {
-        const photos = await fetchCoffeeShopPhotos(shop.fsq_id);
-        return { ...shop, photos };
-      })
-    );
-  }
+  if (!shops) return [];
+
+  return Promise.all(
+    shops.map(async (shop) => {
+      const photos = await fetchCoffeeShopPhotos(shop.fsq_id);
+      return { ...shop, photos };
+    }),
+  );
 };
 
 // Map component
@@ -80,7 +103,7 @@ const Map = () => {
 
         const shopsWithPhotos = await getCoffeeShopsWithPhotos(
           userLocation.latitude,
-          userLocation.longitude
+          userLocation.longitude,
         );
         setCoffeeShops(shopsWithPhotos);
 
@@ -98,12 +121,9 @@ const Map = () => {
               longitudeDelta: 0.0221,
             });
 
-            const updatedShopsWithPhotos = await getCoffeeShopsWithPhotos(
-              latitude,
-              longitude
-            );
+            const updatedShopsWithPhotos = await getCoffeeShopsWithPhotos(latitude, longitude);
             setCoffeeShops(updatedShopsWithPhotos);
-          }
+          },
         );
       } catch (err) {
         console.error("Error fetching location or coffee shops", err);
@@ -143,21 +163,17 @@ const Map = () => {
       tracksViewChanges={false}
     >
       <View style={styles.markerContainer}>
-        <Icon
-          name="coffee"
-          style={styles.markerIcon}
-          size={15}
-          color="#FFFFFF"
-        />
+        <Icon name="coffee" style={styles.markerIcon} size={15} color="#FFFFFF" />
       </View>
     </Marker>
   ));
 
   // Render the map with coffee shop markers and the bottom sheet
   return (
-    <SafeAreaView>
+    <View>
       <View>
         <MapView
+          {...clusterDefaults}
           style={styles.map}
           customMapStyle={customMapStyle}
           provider="google"
@@ -175,7 +191,7 @@ const Map = () => {
         bottomSheetRef={bottomSheetRef}
         snapPoints={snapPoints}
       />
-    </SafeAreaView>
+    </View>
   );
 };
 
