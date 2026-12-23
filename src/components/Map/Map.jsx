@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Alert, Linking, SafeAreaView, StyleSheet, View } from "react-native";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { StyleSheet, View, Dimensions } from "react-native";
 import { Marker } from "react-native-maps";
 import MapView from "react-native-map-clustering";
 import * as Location from "expo-location";
@@ -7,10 +7,7 @@ import Icon from "react-native-vector-icons/FontAwesome";
 import fetchCoffeeShops from "../../api/fetchCoffeeShops";
 import CoffeeShopBottomSheet from "./CoffeeShopBottomSheet";
 import { useNotification } from "../../contexts/NotificationContext";
-import {
-  getUserLocation,
-  requestLocationPermission,
-} from "../../utils/getUserLocation";
+import { getUserLocation, requestLocationPermission } from "../../utils/getUserLocation";
 
 // Removes any default POIs and markings that come with Google Maps
 const customMapStyle = [
@@ -63,6 +60,8 @@ const clusterDefaults = {
 
 // Fetch coffee shops with photos from the Foursquare API
 const getCoffeeShopsWithPhotos = async (latitude, longitude) => {
+  if (!USE_FOURSQUARE) return [];
+
   const shops = await fetchCoffeeShops(latitude, longitude);
   return shops.map((shop) => ({ ...shop, photos: [] }));
 };
@@ -94,7 +93,7 @@ const Map = () => {
 
         const shopsWithPhotos = await getCoffeeShopsWithPhotos(
           userLocation.latitude,
-          userLocation.longitude
+          userLocation.longitude,
         );
         setCoffeeShops(shopsWithPhotos);
 
@@ -112,12 +111,9 @@ const Map = () => {
               longitudeDelta: 0.0221,
             });
 
-            const updatedShopsWithPhotos = await getCoffeeShopsWithPhotos(
-              latitude,
-              longitude
-            );
+            const updatedShopsWithPhotos = await getCoffeeShopsWithPhotos(latitude, longitude);
             setCoffeeShops(updatedShopsWithPhotos);
-          }
+          },
         );
       } catch (err) {
         console.error("Error fetching location or coffee shops", err);
@@ -155,21 +151,17 @@ const Map = () => {
       tracksViewChanges={false}
     >
       <View style={styles.markerContainer}>
-        <Icon
-          name="coffee"
-          style={styles.markerIcon}
-          size={15}
-          color="#FFFFFF"
-        />
+        <Icon name="coffee" style={styles.markerIcon} size={15} color="#FFFFFF" />
       </View>
     </Marker>
   ));
 
   // Render the map with coffee shop markers and the bottom sheet
   return (
-    <SafeAreaView>
+    <View>
       <View>
         <MapView
+          {...clusterDefaults}
           style={styles.map}
           customMapStyle={customMapStyle}
           provider={undefined}
@@ -187,7 +179,7 @@ const Map = () => {
         bottomSheetRef={bottomSheetRef}
         snapPoints={snapPoints}
       />
-    </SafeAreaView>
+    </View>
   );
 };
 
