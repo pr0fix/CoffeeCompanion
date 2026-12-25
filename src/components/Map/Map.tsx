@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ComponentRef } from "react";
-import { StyleSheet, View } from "react-native";
+import { Dimensions, LayoutAnimation, StyleSheet, View } from "react-native";
 import { Marker } from "react-native-maps";
 import MapView from "react-native-map-clustering";
 import * as Location from "expo-location";
@@ -23,6 +23,29 @@ const zoom = { latitudeDelta: 0.0322, longitudeDelta: 0.0221 };
 // Initial region for the map
 const initialRegion = { latitude: 60.170675, longitude: 24.941488, ...zoom };
 
+const clusterDefaults = {
+  clusteringEnabled: true,
+  spiralEnabled: true,
+  animationEnabled: true,
+  preserveClusterPressBehavior: false,
+  layoutAnimationConf: LayoutAnimation.Presets.spring,
+  tracksViewChanges: false,
+  radius: Dimensions.get("window").width * 0.06,
+  maxZoom: 20,
+  minZoom: 1,
+  minPoints: 2,
+  extent: 512,
+  nodeSize: 64,
+  edgePadding: { top: 50, left: 50, right: 50, bottom: 50 },
+  clusterColor: "#A87544",
+  clusterTextColor: "#FFFFFF",
+  spiderLineColor: "#FF0000",
+  mapRef: () => {},
+  onClusterPress: () => {},
+  onMarkersChange: () => {},
+  onRegionChangeComplete: () => {},
+};
+
 // Fetch coffee shops from Geoapify, with an empty photo list for each
 const getCoffeeShopsWithPhotos = async (
   latitude: number,
@@ -39,6 +62,7 @@ const Map = () => {
   const [coffeeShops, setCoffeeShops] = useState<CoffeeShop[]>([]);
   const [selectedShop, setSelectedShop] = useState<CoffeeShop | null>(null);
   const bottomSheetRef = useRef<ComponentRef<typeof BottomSheet>>(null);
+  const superClusterRef = useRef<any>(null);
   const snapPoints = useMemo(() => ["25%", "50%", "75%"], []);
 
   // Fetch user location and coffee shops on component mount
@@ -109,12 +133,14 @@ const Map = () => {
     <View>
       <View>
         <MapView
+          {...clusterDefaults}
+          superClusterRef={superClusterRef}
           style={styles.map}
           customMapStyle={customMapStyle}
           provider={undefined}
-          loadingEnabled={true}
+          loadingEnabled
           region={region}
-          showsUserLocation={true}
+          showsUserLocation
           toolbarEnabled={false}
           clusterColor="#A87544"
         >
