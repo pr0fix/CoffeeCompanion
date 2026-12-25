@@ -1,78 +1,58 @@
-import {
-  View,
-  TextInput,
-  Text,
-  Pressable,
-  StyleSheet,
-  ActivityIndicator,
-} from "react-native";
+import { View, TextInput, Text, Pressable, StyleSheet, ActivityIndicator } from "react-native";
 import * as yup from "yup";
 import { Formik } from "formik";
+import type { StackScreenProps } from "@react-navigation/stack";
 import useSignIn from "../../hooks/useSignIn";
 import { useNotification } from "../../contexts/NotificationContext";
+import type { AuthStackParamList } from "../../types/navigation";
 
-// Validator for fields in sign in form
+type Props = Pick<StackScreenProps<AuthStackParamList, "Sign In">, "navigation">;
+
+const initialValues = { email: "", password: "" };
+
 const signInValidationSchema = yup.object().shape({
   email: yup.string().required("Email is required"),
   password: yup.string().required("Password is required"),
 });
 
-// Sign-in form component
-const SignInForm = ({ navigation }) => {
-  const { handleSignIn, error, loading } = useSignIn();
+const SignInForm = ({ navigation }: Props) => {
+  const { handleSignIn, loading } = useSignIn();
   const { addNotification } = useNotification();
 
-  // Handle sign in form submit
-  const onSubmit = async (values) => {
+  const onSubmit = async (values: typeof initialValues) => {
     const signedIn = await handleSignIn(values.email, values.password);
     if (signedIn) {
       addNotification("Signed in successfully!", "success");
     } else {
-      addNotification(`${error}`, "error");
+      addNotification("Incorrect email or password.", "error");
     }
   };
 
   return (
     <View style={styles.screen}>
-      <Text style={styles.header}>
-        Welcome to CoffeeCompanion{"\n"}Please Sign In
-      </Text>
+      <Text style={styles.header}>Welcome to CoffeeCompanion{"\n"}Please Sign In</Text>
       <View style={styles.container}>
         <Formik
           validationSchema={signInValidationSchema}
-          initialValues={{ email: "", password: "" }}
-          onSubmit={(values) => onSubmit(values)}
+          initialValues={initialValues}
+          onSubmit={onSubmit}
         >
-          {({
-            handleChange,
-            handleBlur,
-            handleSubmit,
-            values,
-            errors,
-            touched,
-          }) => (
+          {({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
             <View>
               <TextInput
-                style={[
-                  styles.input,
-                  touched.email && errors.email ? styles.inputError : null,
-                ]}
+                style={[styles.input, touched.email && errors.email ? styles.inputError : null]}
                 placeholder="Email"
                 placeholderTextColor="#BDB3A0"
                 onChangeText={handleChange("email")}
                 onBlur={handleBlur("email")}
                 value={values.email}
               />
-              {errors.email && touched.email && (
-                <Text style={styles.error}>{errors.email}</Text>
-              )}
+              {errors.email && touched.email && <Text style={styles.error}>{errors.email}</Text>}
 
               <TextInput
                 style={[
                   styles.input,
-                  touched.password && errors.password
-                    ? styles.inputError
-                    : null,
+                  touched.password && errors.password ? styles.inputError : null,
                 ]}
                 placeholder="Password"
                 placeholderTextColor="#BDB3A0"
@@ -85,7 +65,11 @@ const SignInForm = ({ navigation }) => {
                 <Text style={styles.error}>{errors.password}</Text>
               )}
 
-              <Pressable style={styles.inputButton} onPress={handleSubmit}>
+              <Pressable
+                style={styles.inputButton}
+                onPress={() => handleSubmit()}
+                disabled={loading}
+              >
                 {loading ? (
                   <ActivityIndicator color="#FFFFFF" />
                 ) : (
@@ -93,13 +77,8 @@ const SignInForm = ({ navigation }) => {
                 )}
               </Pressable>
 
-              <Pressable
-                style={styles.signUpButton}
-                onPress={() => navigation.navigate("Sign Up")}
-              >
-                <Text style={styles.signUpButtonText}>
-                  Don't have an account? Sign Up
-                </Text>
+              <Pressable style={styles.signUpButton} onPress={() => navigation.navigate("Sign Up")}>
+                <Text style={styles.signUpButtonText}>Don't have an account? Sign Up</Text>
               </Pressable>
             </View>
           )}

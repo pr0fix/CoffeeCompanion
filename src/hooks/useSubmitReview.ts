@@ -13,14 +13,16 @@ const useSubmitReview = () => {
     shopAddress: string | undefined,
     reviewText: string,
     onSuccess?: () => void,
-  ): Promise<void> => {
+  ): Promise<boolean> => {
     setLoading(true);
     setError("");
     try {
       await addReview(shopId, shopName, shopAddress, reviewText);
       onSuccess?.();
+      return true;
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Could not submit review.");
+      return false;
     } finally {
       setLoading(false);
     }

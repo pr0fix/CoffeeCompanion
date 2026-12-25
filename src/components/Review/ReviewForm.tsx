@@ -4,29 +4,32 @@ import * as yup from "yup";
 import useSubmitReview from "../../hooks/useSubmitReview";
 import { useNotification } from "../../contexts/NotificationContext";
 import formatShopAddress from "../../utils/formatShopAddress";
+import type { CoffeeShop } from "../../types/models";
 
-// Validation schema for review form
+interface Props {
+  selectedShop: CoffeeShop;
+  setReviewFormVisible: (visible: boolean) => void;
+}
+
+const initialValues = { reviewText: "" };
+
 const reviewValidationSchema = yup.object().shape({
   reviewText: yup.string().required("Review text is required"),
 });
 
-// Review form component
-const ReviewForm = ({ selectedShop, setReviewFormVisible }) => {
+const ReviewForm = ({ selectedShop, setReviewFormVisible }: Props) => {
   const { handleSubmitReview, loading } = useSubmitReview();
   const { addNotification } = useNotification();
 
-  // Handle review form submit
-  const onSubmit = (values) => {
-    const reviewSubmitted = handleSubmitReview(
+  const onSubmit = async (values: typeof initialValues) => {
+    const submitted = await handleSubmitReview(
       selectedShop.properties.place_id,
       selectedShop.properties.name,
       formatShopAddress(selectedShop.properties),
       values.reviewText,
-      () => {
-        setReviewFormVisible(false);
-      },
+      () => setReviewFormVisible(false),
     );
-    if (reviewSubmitted) {
+    if (submitted) {
       addNotification("Review submitted successfully!", "success");
     } else {
       addNotification("Error submitting review. Please try again.", "error");
@@ -36,9 +39,9 @@ const ReviewForm = ({ selectedShop, setReviewFormVisible }) => {
   return (
     <View style={styles.formContainer}>
       <Formik
-        initialValues={{ reviewText: "" }}
+        initialValues={initialValues}
         validationSchema={reviewValidationSchema}
-        onSubmit={(values) => onSubmit(values)}
+        onSubmit={onSubmit}
       >
         {({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
           <View>
@@ -58,7 +61,11 @@ const ReviewForm = ({ selectedShop, setReviewFormVisible }) => {
               <Text style={styles.error}>{errors.reviewText}</Text>
             )}
             <View style={styles.buttonContainer}>
-              <Pressable style={styles.submitButton} onPress={handleSubmit}>
+              <Pressable
+                style={styles.submitButton}
+                onPress={() => handleSubmit()}
+                disabled={loading}
+              >
                 {loading ? (
                   <ActivityIndicator color="white" />
                 ) : (
@@ -97,21 +104,6 @@ const styles = StyleSheet.create({
   },
   inputError: {
     borderColor: "#D73A4A",
-  },
-  addImageButton: {
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 12,
-    paddingHorizontal: 32,
-    borderRadius: 8,
-    elevation: 3,
-    backgroundColor: "#A87544",
-    marginBottom: 15,
-  },
-  addImageButtonText: {
-    color: "white",
-    fontWeight: "bold",
-    fontSize: 16,
   },
   buttonContainer: {
     display: "flex",
