@@ -1,5 +1,6 @@
-import React from "react";
+import type { ReactElement } from "react";
 import { FlatList, ActivityIndicator, StyleSheet } from "react-native";
+import type { StackScreenProps } from "@react-navigation/stack";
 import { useUser } from "../../contexts/UserContext";
 import { useNotification } from "../../contexts/NotificationContext";
 import useSignOut from "../../hooks/useSignOut";
@@ -10,48 +11,44 @@ import CollapsibleSection from "./CollapsibleSection";
 import ReviewsList from "../Review/ReviewsList";
 import FavoritesList from "../Favorites/FavoritesList";
 import SignOutButton from "./SignOutButton";
+import type { ProfileStackParamList } from "../../types/navigation";
+
+type Props = Pick<StackScreenProps<ProfileStackParamList, "Profile">, "navigation">;
+
+interface ProfileSection {
+  type: "profile" | "reviews" | "favorites" | "signOut";
+  render: () => ReactElement;
+}
 
 // User profile component
-const UserProfile = ({ navigation }) => {
+const UserProfile = ({ navigation }: Props) => {
   const { user, reviews, favorites, loading } = useUser();
   const { handleSignOut } = useSignOut();
   const { handleRemoveReview } = useRemoveReview();
   const { addNotification } = useNotification();
 
-  const {
-    isReviewsCollapsed,
-    isFavoritesCollapsed,
-    toggleReviews,
-    toggleFavorites,
-  } = useProfileSections();
+  const { isReviewsCollapsed, isFavoritesCollapsed, toggleReviews, toggleFavorites } =
+    useProfileSections();
 
   // Show loading indicator while fetching user data
   if (loading) return <ActivityIndicator size="large" color="white" />;
+  if (!user) return null;
 
-  // Filter reviews and favorites by the current user
+  // Filter reviews by the current user, newest first
   const userReviews = reviews
     .filter((review) => review.userId === user.uid)
-    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
-  const onRemovePress = async (reviewId) => {
-    if (!user || !user.uid) {
-      return;
-    }
-
-    try {
-      const removeSuccessful = await handleRemoveReview(user.uid, reviewId);
-      if (removeSuccessful) {
-        addNotification("Review removed successfully!", "success");
-      } else {
-        addNotification("Error removing review!", "error");
-      }
-    } catch (error) {
-      console.error("Error removing review:", error);
+  const onRemovePress = async (reviewId: string) => {
+    const removed = await handleRemoveReview(user.uid, reviewId);
+    if (removed) {
+      addNotification("Review removed successfully!", "success");
+    } else {
       addNotification("Error removing review!", "error");
     }
   };
 
-  const profileSections = [
+  const profileSections: ProfileSection[] = [
     {
       type: "profile",
       render: () => <ProfileHeader user={user} navigation={navigation} />,
@@ -109,4 +106,5 @@ const styles = StyleSheet.create({
     backgroundColor: "#F4ECE3",
   },
 });
+
 export default UserProfile;
