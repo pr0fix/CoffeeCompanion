@@ -1,9 +1,8 @@
 import { database, storage } from "./firebaseConfig";
-import type { Unsubscribe, User } from "firebase/auth";
-import { onValue, push, ref, remove, set, get } from "firebase/database";
-import { getDownloadURL, uploadBytes } from "firebase/storage";
-import { ref as sRef } from "firebase/storage";
-import { Favorite, FavoriteRecord, Review, ReviewRecord } from "../types/models";
+import type { User } from "firebase/auth";
+import { onValue, push, ref, remove, set, get, type Unsubscribe } from "firebase/database";
+import { getDownloadURL, uploadBytes, ref as sRef } from "firebase/storage";
+import type { Favorite, FavoriteRecord, Review, ReviewRecord } from "../types/models";
 
 const NO_ADDRESS = "No address available.";
 
@@ -43,6 +42,7 @@ export const addReview = async (
     text: reviewText,
     createdAt: new Date().toISOString(),
   };
+
   try {
     await set(newReviewRef, review);
   } catch (error) {
@@ -50,18 +50,17 @@ export const addReview = async (
   }
 };
 
-export const removeReview = async (userId: string, reviewId: string): Promise<void> => {
-  const reviewRef = ref(database, `reviews/${reviewId}`);
-
-  const snapshot = await get(reviewRef);
-  if (!snapshot.exists() || snapshot.val().userId !== userId) {
-    return;
-  }
-
+// Function to remove the user's own review, returns true if it was deleted
+export const removeReview = async (userId: string, reviewId: string): Promise<boolean> => {
   try {
+    const reviewRef = ref(database, `reviews/${reviewId}`);
+    const snapshot = await get(reviewRef);
+    if (!snapshot.exists() || snapshot.val().userId !== userId) return false;
     await remove(reviewRef);
+    return true;
   } catch (error) {
     console.error("Error deleting review:", error);
+    return false;
   }
 };
 
@@ -87,7 +86,7 @@ export const addToFavorites = async (
   userId: string,
   shopId: string,
   shopName: string,
-  address: string,
+  address?: string,
 ): Promise<void> => {
   const favorite: FavoriteRecord = { shopName, address: address || NO_ADDRESS };
   try {

@@ -71,3 +71,10 @@ export interface FavoriteRecord {
 export interface Favorite extends FavoriteRecord {
   id: string; // shopId
 }
+
+export type NotificationType = "info" | "success" | "error" | "warning";
+
+export interface AppNotification {
+  message: string;
+  type: NotificationType;
+}
