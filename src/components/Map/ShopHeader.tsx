@@ -2,13 +2,21 @@ import { StyleSheet, Text, View } from "react-native";
 import FavoriteButton from "../Favorites/FavoriteButton";
 import formatDistance from "../../utils/formatDistance";
 import { TouchableOpacity } from "react-native";
-import { useNavigation } from "@react-navigation/native";
+import { NavigationProp, useNavigation } from "@react-navigation/native";
 import formatShopAddress from "../../utils/formatShopAddress";
+import { HomeStackParamList } from "../../types/navigation";
+import type { User } from "firebase/auth";
+import type { CoffeeShop } from "../../types/models";
 
-// Renders the header for bottom sheet with shop name, address, distance and favorite button.
-const ShopHeader = ({ selectedShop, user, isFavorite, onPressFavoriteButton }) => {
-  const navigation = useNavigation();
+type ShopHeaderProps = {
+  selectedShop: CoffeeShop;
+  user: User | null;
+  isFavorite: boolean;
+  onPressFavoriteButton: () => void;
+};
 
+const ShopHeader = ({ selectedShop, user, isFavorite, onPressFavoriteButton }: ShopHeaderProps) => {
+  const navigation = useNavigation<NavigationProp<HomeStackParamList>>();
   const onHeaderPress = () => {
     if (selectedShop) {
       navigation.navigate("ShopDetails", {

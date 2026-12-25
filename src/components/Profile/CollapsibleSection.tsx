@@ -1,27 +1,30 @@
-import React from "react";
+import { ReactNode } from "react";
 import { View, Pressable, Text, StyleSheet } from "react-native";
 import Icon from "react-native-vector-icons/FontAwesome";
 import Collapsible from "react-native-collapsible";
 
-// Collapsible section component
+type CollapsibleSectionProps = {
+  title: string;
+  count: number;
+  isCollapsed: boolean;
+  onPress: () => void;
+  children: ReactNode;
+};
+
 const CollapsibleSection = ({
   title,
   count,
   isCollapsed,
   onPress,
   children,
-}) => (
+}: CollapsibleSectionProps) => (
   <View style={styles.sectionContainer}>
     <Pressable onPress={onPress}>
       <View style={styles.headerContainer}>
         <Text style={styles.dataHeader}>
           {title} ({count})
         </Text>
-        <Icon
-          size={18}
-          name={isCollapsed ? "chevron-down" : "chevron-up"}
-          color="#6F3E37"
-        />
+        <Icon size={18} name={isCollapsed ? "chevron-down" : "chevron-up"} color="#6F3E37" />
       </View>
     </Pressable>
     <Collapsible collapsed={isCollapsed}>{children}</Collapsible>

@@ -1,6 +1,7 @@
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useNotification } from "../../contexts/NotificationContext";
+import { NotificationType } from "../../types/models";
 
 // Notification component
 const Notification = () => {
@@ -10,7 +11,7 @@ const Notification = () => {
 
   return (
     <View style={styles.notificationContainer}>
-      <View style={[styles.notification, styles[notification.type]]}>
+      <View style={[styles.notification, styles[notification.type as NotificationType]]}>
         <Text style={styles.notificationText}>{notification.message}</Text>
       </View>
     </View>

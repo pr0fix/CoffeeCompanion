@@ -1,22 +1,24 @@
 import React, { useLayoutEffect } from "react";
 import { Pressable, StyleSheet, Text } from "react-native";
+import type { NavigationProp } from "@react-navigation/native";
+import type { ProfileStackParamList } from "../../types/navigation";
 
-// Edit profile button component
-const EditProfileButton = ({ navigation }) =>
-  
-  // Set the edit profile button to the right of the header
+export type EditProfileButtonProps = {
+  navigation: NavigationProp<ProfileStackParamList>;
+};
+
+const EditProfileButton = ({ navigation }: EditProfileButtonProps) => {
   useLayoutEffect(() => {
     navigation.setOptions({
       headerRight: () => (
-        <Pressable
-          style={styles.editButton}
-          onPress={() => navigation.navigate("EditProfile")}
-        >
+        <Pressable style={styles.editButton} onPress={() => navigation.navigate("EditProfile")}>
           <Text style={styles.editButtonText}>Edit Profile</Text>
         </Pressable>
       ),
     });
   }, [navigation]);
+  return null;
+};
 
 const styles = StyleSheet.create({
   editButton: {

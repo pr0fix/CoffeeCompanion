@@ -1,15 +1,12 @@
-import React from "react";
 import { View, Image, Text, StyleSheet } from "react-native";
-import EditProfileButton from "./EditProfileButton";
+import type { User } from "firebase/auth";
+import EditProfileButton, { type EditProfileButtonProps } from "./EditProfileButton";
 
-// Profile header component
-const ProfileHeader = ({ user, navigation }) => (
+type ProfileHeaderProps = EditProfileButtonProps & { user: User };
+
+const ProfileHeader = ({ user, navigation }: ProfileHeaderProps) => (
   <View style={styles.profileContainer}>
-    <Image
-      style={styles.image}
-      source={{ uri: user.photoURL }}
-      resizeMode="cover"
-    />
+    <Image style={styles.image} source={{ uri: user.photoURL ?? undefined }} resizeMode="cover" />
     <Text style={styles.displayName}>{user.displayName}</Text>
     <Text style={styles.email}>{user.email}</Text>
     <EditProfileButton navigation={navigation} />

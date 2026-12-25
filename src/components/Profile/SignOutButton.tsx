@@ -1,10 +1,8 @@
-import React from "react";
 import { Pressable, Text, StyleSheet, Alert } from "react-native";
 
-// Sign out button component
-const SignOutButton = ({ onPress }) => {
-  
-  // Alert the user to confirm sign out
+type SignOutButtonProps = { onPress: () => void };
+
+const SignOutButton = ({ onPress }: SignOutButtonProps) => {
   const handlePress = () => {
     Alert.alert("Sign out", "Are you sure you want to sign out?", [
       {
