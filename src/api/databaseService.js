@@ -18,13 +18,7 @@ export const addProfilePicture = async (user, profileImageBlob) => {
 };
 
 // Function to add a review to firebase db
-export const addReview = async (
-  user,
-  shopId,
-  shopName,
-  address,
-  reviewText
-) => {
+export const addReview = async (user, shopId, shopName, address, reviewText) => {
   if (!user) return;
 
   const reviewRef = ref(database, `reviews`);
@@ -36,7 +30,7 @@ export const addReview = async (
       username: user.displayName,
       shopId,
       shopName,
-      address,
+      address: address || "No address available.",
       text: reviewText,
       createdAt: new Date().toISOString(),
     });
@@ -79,7 +73,7 @@ export const getAllReviews = (setReviews) => {
 };
 
 // Function to fetch user favorites from db
-export const getUserFavorites = async (userId, setFavorites) => {
+export const getUserFavorites = (userId, setFavorites) => {
   const favoritesRef = ref(database, `users/${userId}/favorites`);
 
   return onValue(favoritesRef, (snapshot) => {
