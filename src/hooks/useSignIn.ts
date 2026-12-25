@@ -1,25 +1,22 @@
 import { useState } from "react";
 import { useUser } from "../contexts/UserContext";
 
-// Custom hook to handle user sign in
+const SIGN_IN_ERROR = "Incorrect email or password.";
+
 const useSignIn = () => {
   const { signIn } = useUser();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  // Function to handle user sign in
-  const handleSignIn = async (email, password) => {
+  const handleSignIn = async (email: string, password: string): Promise<boolean> => {
     setLoading(true);
     setError("");
     try {
-      const signInSuccessful = await signIn(email, password);
-      if (signInSuccessful) {
-        return true;
-      }
-      setError("Incorrect email or password.");
-      return false;
-    } catch (err) {
-      setError("Incorrect email or password.");
+      const signedIn = await signIn(email, password);
+      if (!signedIn) setError(SIGN_IN_ERROR);
+      return signedIn;
+    } catch {
+      setError(SIGN_IN_ERROR);
       return false;
     } finally {
       setLoading(false);

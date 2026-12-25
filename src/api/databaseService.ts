@@ -47,6 +47,7 @@ export const addReview = async (
     await set(newReviewRef, review);
   } catch (error) {
     console.error("Error adding review:", error);
+    throw error;
   }
 };
 

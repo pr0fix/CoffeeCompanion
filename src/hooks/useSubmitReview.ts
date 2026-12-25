@@ -7,27 +7,25 @@ const useSubmitReview = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  // Function to handle submitting a review
   const handleSubmitReview = async (
-    shopId,
-    shopName,
-    shopAddress,
-    reviewText,
-    onSuccess
-  ) => {
+    shopId: string,
+    shopName: string,
+    shopAddress: string | undefined,
+    reviewText: string,
+    onSuccess?: () => void,
+  ): Promise<void> => {
     setLoading(true);
     setError("");
     try {
       await addReview(shopId, shopName, shopAddress, reviewText);
-      if (onSuccess) {
-        onSuccess();
-      }
-    } catch (err) {
-      setError(err.message);
+      onSuccess?.();
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Could not submit review.");
     } finally {
       setLoading(false);
     }
   };
+
   return { handleSubmitReview, error, loading };
 };
 

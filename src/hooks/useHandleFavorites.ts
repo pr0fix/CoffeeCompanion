@@ -1,33 +1,35 @@
 import { useState } from "react";
 import { useUser } from "../contexts/UserContext";
 
-// Custom hook to handle adding and removing favorites
 const useAddFavorite = () => {
   const { addFavorite, removeFavorite } = useUser();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  // Function to add a shop to favorites
-  const handleAddFavorite = async (userId, shopId, shopName, address) => {
+  const handleAddFavorite = async (
+    userId: string,
+    shopId: string,
+    shopName: string,
+    address?: string,
+  ): Promise<void> => {
     setLoading(true);
     setError("");
     try {
       await addFavorite(userId, shopId, shopName, address);
-    } catch (err) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Could not add favorite.");
     } finally {
       setLoading(false);
     }
   };
 
-  // Function to remove a shop from favorites
-  const handleRemoveFavorite = async (userId, shopId) => {
+  const handleRemoveFavorite = async (userId: string, shopId: string): Promise<void> => {
     setLoading(true);
     setError("");
     try {
       await removeFavorite(userId, shopId);
-    } catch (err) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Could not remove favorite.");
     } finally {
       setLoading(false);
     }

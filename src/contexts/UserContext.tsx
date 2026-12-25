@@ -109,6 +109,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
       await signOut(auth);
     } catch (error) {
       console.error("Error signing out:", error);
+      throw error;
     }
   };
 

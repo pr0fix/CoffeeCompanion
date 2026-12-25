@@ -6,19 +6,19 @@ const useRemoveReview = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const handleRemoveReview = async (userId, reviewId) => {
+  const handleRemoveReview = async (userId: string, reviewId: string): Promise<boolean> => {
     setLoading(true);
     setError("");
     try {
-      const reviewRemoved = await removeReview(userId, reviewId);
-      return reviewRemoved;
-    } catch (err) {
-      setError(err.message);
+      return await removeReview(userId, reviewId);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Could not remove review.");
       return false;
     } finally {
       setLoading(false);
     }
   };
+
   return { handleRemoveReview, error, loading };
 };
 
