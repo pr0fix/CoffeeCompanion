@@ -1,25 +1,19 @@
 import { Text, View, StyleSheet, Image } from "react-native";
-import { useRoute } from "@react-navigation/native";
+import { useRoute, type RouteProp } from "@react-navigation/native";
 import DEFAULT_IMAGE from "../../../assets/coffee-placeholder.jpg";
+import type { HomeStackParamList } from "../../types/navigation";
 
 const ShopDetails = () => {
-  const route = useRoute();
+  const route = useRoute<RouteProp<HomeStackParamList, "ShopDetails">>();
   const shop = route.params?.shop;
 
   if (!shop) return <Text>404 no coffee shop found...</Text>;
 
-  const photos = (shop.photos ?? []).map((photo) => ({
-    id: photo.id,
-    url: photo.url,
-  }));
+  const photoUrl = shop.photos?.[0]?.url;
 
   return (
     <View style={styles.detailsContainer}>
-      {photos && photos.length > 0 ? (
-        <Image style={styles.photo} source={{ uri: photos[0].url }} />
-      ) : (
-        <Image style={styles.photo} source={DEFAULT_IMAGE} />
-      )}
+      <Image style={styles.photo} source={photoUrl ? { uri: photoUrl } : DEFAULT_IMAGE} />
       <Text>{shop.properties?.name || "Cafe"}</Text>
     </View>
   );
