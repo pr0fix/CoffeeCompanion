@@ -1,65 +1,33 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { StyleSheet, View, Dimensions } from "react-native";
+import { useEffect, useMemo, useRef, useState, type ComponentRef } from "react";
+import { StyleSheet, View } from "react-native";
 import { Marker } from "react-native-maps";
 import MapView from "react-native-map-clustering";
 import * as Location from "expo-location";
-import Icon from "react-native-vector-icons/FontAwesome";
+import Icon from "@expo/vector-icons/FontAwesome";
+import type BottomSheet from "@expo/ui/community/bottom-sheet";
 import fetchCoffeeShops from "../../api/fetchCoffeeShops";
 import CoffeeShopBottomSheet from "./CoffeeShopBottomSheet";
 import { useNotification } from "../../contexts/NotificationContext";
 import { getUserLocation, requestLocationPermission } from "../../utils/getUserLocation";
+import type { CoffeeShop } from "../../types/models";
 
 // Removes any default POIs and markings that come with Google Maps
 const customMapStyle = [
-  {
-    featureType: "poi",
-    elementType: "labels",
-    stylers: [{ visibility: "off" }],
-  },
-  {
-    featureType: "transit",
-    elementType: "labels",
-    stylers: [{ visibility: "off" }],
-  },
-  {
-    featureType: "road",
-    elementType: "labels.icon",
-    stylers: [{ visibility: "off" }],
-  },
+  { featureType: "poi", elementType: "labels", stylers: [{ visibility: "off" }] },
+  { featureType: "transit", elementType: "labels", stylers: [{ visibility: "off" }] },
+  { featureType: "road", elementType: "labels.icon", stylers: [{ visibility: "off" }] },
 ];
 
+const zoom = { latitudeDelta: 0.0322, longitudeDelta: 0.0221 };
+
 // Initial region for the map
-const initialRegion = {
-  latitude: 60.170675,
-  longitude: 24.941488,
-  latitudeDelta: 0.0322,
-  longitudeDelta: 0.0221,
-};
+const initialRegion = { latitude: 60.170675, longitude: 24.941488, ...zoom };
 
-const clusterDefaults = {
-  clusteringEnabled: true,
-  spiralEnabled: true,
-  animationEnabled: true,
-  preserveClusterPressBehavior: false,
-  tracksViewChanges: false,
-  radius: Dimensions.get("window").width * 0.06,
-  maxZoom: 20,
-  minZoom: 1,
-  minPoints: 2,
-  extent: 512,
-  nodeSize: 64,
-  edgePadding: { top: 50, left: 50, right: 50, bottom: 50 },
-  clusterTextColor: "#FFFFFF",
-  spiderLineColor: "#FF0000",
-  superClusterRef: {},
-  mapRef: () => {},
-  onClusterPress: () => {},
-  onMarkersChange: () => {},
-  onRegionChangeComplete: () => {},
-};
-
-// Fetch coffee shops with photos from the Geoapify
-const getCoffeeShopsWithPhotos = async (latitude, longitude) => {
+// Fetch coffee shops from Geoapify, with an empty photo list for each
+const getCoffeeShopsWithPhotos = async (
+  latitude: number,
+  longitude: number,
+): Promise<CoffeeShop[]> => {
   const shops = await fetchCoffeeShops(latitude, longitude);
   return shops.map((shop) => ({ ...shop, photos: [] }));
 };
@@ -68,14 +36,15 @@ const getCoffeeShopsWithPhotos = async (latitude, longitude) => {
 const Map = () => {
   const { addNotification } = useNotification();
   const [region, setRegion] = useState(initialRegion);
-  const [coffeeShops, setCoffeeShops] = useState([]);
-  const [selectedShop, setSelectedShop] = useState(null);
-  const bottomSheetRef = useRef(null);
+  const [coffeeShops, setCoffeeShops] = useState<CoffeeShop[]>([]);
+  const [selectedShop, setSelectedShop] = useState<CoffeeShop | null>(null);
+  const bottomSheetRef = useRef<ComponentRef<typeof BottomSheet>>(null);
   const snapPoints = useMemo(() => ["25%", "50%", "75%"], []);
 
-  // Fetch user location and coffee shops with photos on component mount
+  // Fetch user location and coffee shops on component mount
   useEffect(() => {
-    let locationSubscription;
+    let locationSubscription: Location.LocationSubscription | undefined;
+    let cancelled = false;
 
     const fetchData = async () => {
       try {
@@ -83,37 +52,24 @@ const Map = () => {
         if (!hasPermission) return;
 
         const userLocation = await getUserLocation();
-        setRegion({
-          ...userLocation,
-          latitudeDelta: 0.0322,
-          longitudeDelta: 0.0221,
-        });
-
-        const shopsWithPhotos = await getCoffeeShopsWithPhotos(
-          userLocation.latitude,
-          userLocation.longitude,
+        setRegion({ ...userLocation, ...zoom });
+        setCoffeeShops(
+          await getCoffeeShopsWithPhotos(userLocation.latitude, userLocation.longitude),
         );
-        setCoffeeShops(shopsWithPhotos);
 
-        locationSubscription = await Location.watchPositionAsync(
-          {
-            accuracy: Location.Accuracy.High,
-            distanceInterval: 10,
-          },
+        const subscription = await Location.watchPositionAsync(
+          { accuracy: Location.Accuracy.High, distanceInterval: 10 },
           async (newLocation) => {
             const { latitude, longitude } = newLocation.coords;
-            setRegion({
-              latitude,
-              longitude,
-              latitudeDelta: 0.0322,
-              longitudeDelta: 0.0221,
-            });
-
-            const updatedShopsWithPhotos = await getCoffeeShopsWithPhotos(latitude, longitude);
-            setCoffeeShops(updatedShopsWithPhotos);
+            setRegion({ latitude, longitude, ...zoom });
+            setCoffeeShops(await getCoffeeShopsWithPhotos(latitude, longitude));
           },
         );
-      } catch (err) {
+
+        // The component may have unmounted while we were waiting
+        if (cancelled) subscription.remove();
+        else locationSubscription = subscription;
+      } catch (err: unknown) {
         console.error("Error fetching location or coffee shops", err);
         addNotification("Error fetching location or coffee shops", "error");
       }
@@ -123,28 +79,22 @@ const Map = () => {
 
     // Clean up location subscription on unmount
     return () => {
-      if (locationSubscription) {
-        locationSubscription.remove();
-      }
+      cancelled = true;
+      locationSubscription?.remove();
     };
   }, []);
 
   // Handle marker press to show the bottom sheet
-  const handleMarkerPress = (shop) => {
+  const handleMarkerPress = (shop: CoffeeShop) => {
     setSelectedShop(shop);
-    if (shop) {
-      bottomSheetRef.current.snapToIndex(0);
-    }
+    bottomSheetRef.current?.snapToIndex(0);
   };
 
   // Create markers for each coffee shop
   const coffeeShopMarkers = coffeeShops.map((shop) => (
     <Marker
       key={shop.properties.place_id}
-      coordinate={{
-        latitude: shop.properties.lat,
-        longitude: shop.properties.lon,
-      }}
+      coordinate={{ latitude: shop.properties.lat, longitude: shop.properties.lon }}
       onPress={() => handleMarkerPress(shop)}
       tracksViewChanges={false}
     >
@@ -159,7 +109,6 @@ const Map = () => {
     <View>
       <View>
         <MapView
-          {...clusterDefaults}
           style={styles.map}
           customMapStyle={customMapStyle}
           provider={undefined}

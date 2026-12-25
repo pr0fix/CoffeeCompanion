@@ -1,15 +1,32 @@
-import React, { useState } from "react";
+import { memo, useState, type ComponentRef, type RefObject } from "react";
 import { Text, StyleSheet, Image, Pressable, View } from "react-native";
 import BottomSheet, { BottomSheetFlatList } from "@expo/ui/community/bottom-sheet";
+import type { User } from "firebase/auth";
 import { useUser } from "../../contexts/UserContext";
 import useHandleFavorites from "../../hooks/useHandleFavorites";
 import ReviewForm from "../Review/ReviewForm";
 import ShopHeader from "./ShopHeader";
 import ReviewsList from "../Review/ReviewsList";
 import formatShopAddress from "../../utils/formatShopAddress";
+import type { CoffeeShop, Review, ShopPhoto } from "../../types/models";
+
+type Section = { type: "photos"; data?: ShopPhoto[] } | { type: "reviews"; data: Review[] };
+
+interface ListFooterProps {
+  user: User | null;
+  selectedShop: CoffeeShop;
+  reviewFormVisible: boolean;
+  setReviewFormVisible: (visible: boolean) => void;
+}
+
+interface Props {
+  selectedShop: CoffeeShop | null;
+  bottomSheetRef: RefObject<ComponentRef<typeof BottomSheet> | null>;
+  snapPoints: string[];
+}
 
 // Component for displaying photos section
-const PhotoSection = ({ photos }) => (
+const PhotoSection = ({ photos }: { photos?: ShopPhoto[] }) => (
   <View>
     <Text style={styles.sectionHeader}>Photos</Text>
     {photos && photos.length > 0 ? (
@@ -23,7 +40,7 @@ const PhotoSection = ({ photos }) => (
 );
 
 // Component for displaying reviews section
-const ReviewSection = ({ reviews }) => (
+const ReviewSection = ({ reviews }: { reviews: Review[] }) => (
   <View>
     <Text style={styles.sectionHeader}>Reviews</Text>
     <ReviewsList
@@ -35,7 +52,12 @@ const ReviewSection = ({ reviews }) => (
 );
 
 // Component for footer with a togglable review form
-const ListFooter = ({ user, selectedShop, reviewFormVisible, setReviewFormVisible }) =>
+const ListFooter = ({
+  user,
+  selectedShop,
+  reviewFormVisible,
+  setReviewFormVisible,
+}: ListFooterProps) =>
   user ? (
     reviewFormVisible ? (
       <ReviewForm selectedShop={selectedShop} setReviewFormVisible={setReviewFormVisible} />
@@ -53,7 +75,7 @@ const ListFooter = ({ user, selectedShop, reviewFormVisible, setReviewFormVisibl
   );
 
 // CoffeeShopBottomSheet component
-const CoffeeShopBottomSheet = ({ selectedShop, bottomSheetRef, snapPoints }) => {
+const CoffeeShopBottomSheet = ({ selectedShop, bottomSheetRef, snapPoints }: Props) => {
   const [reviewFormVisible, setReviewFormVisible] = useState(false);
   const { user, reviews, favorites } = useUser();
   const { handleAddFavorite, handleRemoveFavorite } = useHandleFavorites();
@@ -63,19 +85,25 @@ const CoffeeShopBottomSheet = ({ selectedShop, bottomSheetRef, snapPoints }) => 
   const shopAddress = formatShopAddress(selectedShop?.properties);
 
   // Filtered reviews for the selected shop
-  const filteredReviews = reviews.filter((review) => review?.shopId === shopId);
+  const filteredReviews = reviews.filter((review) => review.shopId === shopId);
 
   // Check if the selected shop is in the user's favorites
-  const isFavorite = favorites?.some((favorite) => favorite.id === shopId);
+  const isFavorite = favorites.some((favorite) => favorite.id === shopId);
 
   // Function to handle adding/removing the shop from favorites
   const handleFavoritePress = async () => {
+    if (!user || !shopId) return;
     if (isFavorite) {
       await handleRemoveFavorite(user.uid, shopId);
     } else {
       await handleAddFavorite(user.uid, shopId, shopName, shopAddress);
     }
   };
+
+  const sections: Section[] = [
+    { type: "photos", data: selectedShop?.photos },
+    { type: "reviews", data: filteredReviews },
+  ];
 
   return (
     <BottomSheet
@@ -86,42 +114,37 @@ const CoffeeShopBottomSheet = ({ selectedShop, bottomSheetRef, snapPoints }) => 
       backgroundStyle={styles.bottomSheet}
     >
       {selectedShop && (
-        <>
-          <BottomSheetFlatList
-            nestedScrollEnabled
-            style={{ flex: 1 }}
-            data={[
-              { type: "photos", data: selectedShop.photos },
-              { type: "reviews", data: filteredReviews },
-            ]}
-            renderItem={({ item }) =>
-              item.type === "photos" ? (
-                <PhotoSection photos={item.data} />
-              ) : (
-                <ReviewSection reviews={item.data} />
-              )
-            }
-            keyExtractor={(item, index) => item.type + index}
-            ListHeaderComponent={
-              <View style={styles.bottomSheetHeader}>
-                <ShopHeader
-                  selectedShop={selectedShop}
-                  user={user}
-                  isFavorite={isFavorite}
-                  onPressFavoriteButton={handleFavoritePress}
-                />
-              </View>
-            }
-            ListFooterComponent={
-              <ListFooter
-                user={user}
+        <BottomSheetFlatList
+          nestedScrollEnabled
+          style={{ flex: 1 }}
+          data={sections}
+          renderItem={({ item }: { item: Section }) =>
+            item.type === "photos" ? (
+              <PhotoSection photos={item.data} />
+            ) : (
+              <ReviewSection reviews={item.data} />
+            )
+          }
+          keyExtractor={(item: Section) => item.type}
+          ListHeaderComponent={
+            <View style={styles.bottomSheetHeader}>
+              <ShopHeader
                 selectedShop={selectedShop}
-                reviewFormVisible={reviewFormVisible}
-                setReviewFormVisible={setReviewFormVisible}
+                user={user}
+                isFavorite={isFavorite}
+                onPressFavoriteButton={handleFavoritePress}
               />
-            }
-          />
-        </>
+            </View>
+          }
+          ListFooterComponent={
+            <ListFooter
+              user={user}
+              selectedShop={selectedShop}
+              reviewFormVisible={reviewFormVisible}
+              setReviewFormVisible={setReviewFormVisible}
+            />
+          }
+        />
       )}
     </BottomSheet>
   );
@@ -189,4 +212,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default React.memo(CoffeeShopBottomSheet);
+export default memo(CoffeeShopBottomSheet);
