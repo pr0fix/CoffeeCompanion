@@ -16,11 +16,12 @@ const useEditProfile = () => {
       return await editProfile(fullName, profileImage);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Could not update profile.");
-      return false;
+      throw err;
     } finally {
       setLoading(false);
     }
   };
+
   return { handleEditProfile, error, loading };
 };
 

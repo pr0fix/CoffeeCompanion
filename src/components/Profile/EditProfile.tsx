@@ -12,11 +12,14 @@ import * as yup from "yup";
 import { Formik } from "formik";
 import * as ImagePicker from "expo-image-picker";
 import Icon from "@expo/vector-icons/MaterialIcons";
+import type { StackScreenProps } from "@react-navigation/stack";
 import { useUser } from "../../contexts/UserContext";
 import { useNotification } from "../../contexts/NotificationContext";
 import useEditProfile from "../../hooks/useEditProfile";
+import type { ProfileStackParamList } from "../../types/navigation";
 
-// Validation schema for edit profile form
+type Props = Pick<StackScreenProps<ProfileStackParamList, "EditProfile">, "navigation">;
+
 const editProfileValidationSchema = yup.object().shape({
   fullName: yup
     .string()
@@ -24,18 +27,16 @@ const editProfileValidationSchema = yup.object().shape({
     .required("Full name is required"),
 });
 
-// Edit profile component
-const EditProfile = ({ navigation }) => {
+const EditProfile = ({ navigation }: Props) => {
   const { user } = useUser();
   const { handleEditProfile, loading } = useEditProfile();
   const { addNotification } = useNotification();
-  const [profileImage, setProfileImage] = useState(user?.photoURL || null);
+  const [profileImage, setProfileImage] = useState<string | null>(user?.photoURL ?? null);
 
-  // Handle image upload from device
   const handleImageUpload = async () => {
     try {
-      let result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
         allowsEditing: true,
         aspect: [1, 1],
         quality: 1,
@@ -44,78 +45,54 @@ const EditProfile = ({ navigation }) => {
       if (!result.canceled) {
         setProfileImage(result.assets[0].uri);
       }
-    } catch (err) {
+    } catch {
       addNotification("Image upload failed!", "error");
     }
   };
 
   // Handle edit profile form submit
-  const onSubmit = async (values) => {
+  const onSubmit = async (values: { fullName: string }) => {
     try {
-      const changesMade = await handleEditProfile(
-        values.fullName,
-        profileImage
-      );
+      // Only upload the picture if a new one was picked
+      const newImage = profileImage !== user?.photoURL ? profileImage : null;
+      const changesMade = await handleEditProfile(values.fullName, newImage);
       if (changesMade) {
         addNotification("Profile updated successfully!", "success");
       } else {
         addNotification("No changes were made to your profile.", "info");
       }
-      navigation.navigate("Profile");
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Error updating profile:", error);
       addNotification("Profile updating failed!", "error");
-      navigation.navigate("Profile");
     }
+    navigation.navigate("Profile");
   };
 
   return (
     <View style={styles.container}>
       <Formik
         validationSchema={editProfileValidationSchema}
-        initialValues={{
-          fullName: user?.displayName,
-        }}
+        initialValues={{ fullName: user?.displayName ?? "" }}
         onSubmit={onSubmit}
       >
-        {({
-          handleChange,
-          handleBlur,
-          handleSubmit,
-          values,
-          errors,
-          touched,
-        }) => (
+        {({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
           <View style={styles.form}>
             <View style={styles.imagePickerContainer}>
               <Pressable onPress={handleImageUpload} style={styles.imagePicker}>
                 {profileImage ? (
-                  <>
-                    <Image
-                      source={{ uri: profileImage }}
-                      style={styles.image}
-                    />
-                    <View style={styles.cameraIconOverlay}>
-                      <Icon name="camera-alt" size={24} color="white" />
-                    </View>
-                  </>
+                  <Image source={{ uri: profileImage }} style={styles.image} />
                 ) : (
-                  <>
-                    <Text style={styles.addImageText}>Add Image</Text>
-                    <View style={styles.cameraIconOverlay}>
-                      <Icon name="camera-alt" size={24} color="white" />
-                    </View>
-                  </>
+                  <Text style={styles.addImageText}>Add Image</Text>
                 )}
+                <View style={styles.cameraIconOverlay}>
+                  <Icon name="camera-alt" size={24} color="white" />
+                </View>
               </Pressable>
             </View>
 
             <Text style={styles.label}>Full Name</Text>
             <TextInput
-              style={[
-                styles.input,
-                touched.fullName && errors.fullName ? styles.inputError : null,
-              ]}
+              style={[styles.input, touched.fullName && errors.fullName ? styles.inputError : null]}
               placeholder="Full Name"
               placeholderTextColor="#BDB3A0"
               onChangeText={handleChange("fullName")}
@@ -128,7 +105,7 @@ const EditProfile = ({ navigation }) => {
 
             <Pressable
               style={styles.submitButton}
-              onPress={handleSubmit}
+              onPress={() => handleSubmit()}
               disabled={loading}
             >
               {loading ? (
@@ -183,6 +160,10 @@ const styles = StyleSheet.create({
   inputError: {
     borderColor: "#d73a4a",
   },
+  error: {
+    color: "#d73a4a",
+    marginBottom: 15,
+  },
   imagePickerContainer: {
     alignItems: "center",
     marginBottom: 15,
@@ -202,7 +183,7 @@ const styles = StyleSheet.create({
     width: 150,
     height: 150,
     borderRadius: 75,
-    borderColor: "#A87544", // Match imagePicker border color
+    borderColor: "#A87544",
     borderWidth: 2,
   },
   cameraIconOverlay: {

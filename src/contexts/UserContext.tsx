@@ -129,7 +129,8 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
       if (profileImageURI) {
         const response = await fetch(profileImageURI);
         const url = await addProfilePicture(currentUser, await response.blob());
-        if (url && url !== currentUser.photoURL) updates.photoURL = url;
+        if (!url) throw new Error("Profile picture upload failed.");
+        updates.photoURL = url;
       }
 
       if (Object.keys(updates).length === 0) return false;
@@ -138,7 +139,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
       return true;
     } catch (error) {
       console.error("Error updating profile:", error);
-      return false;
+      throw error;
     }
   };
 
