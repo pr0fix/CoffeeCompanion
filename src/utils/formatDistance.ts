@@ -3,7 +3,7 @@ Formats a distance value into a more visually appealing string.
 If the distance is 1000 meters or more, it converts the distance to kilometers.
 Otherwise, it returns the distance in meters.
 */
-const formatDistance = (distance) => {
+const formatDistance = (distance: number): string => {
   if (distance < 100) {
     return `${Math.round(distance / 10) * 10} m`;
   }

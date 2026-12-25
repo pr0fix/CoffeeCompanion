@@ -1,6 +1,12 @@
+import { Alert, Linking } from "react-native";
 import * as Location from "expo-location";
+
+export interface Coordinates {
+  latitude: number;
+  longitude: number;
+}
 // Request location permissions from the user
-export const requestLocationPermission = async () => {
+export const requestLocationPermission = async (): Promise<boolean> => {
   const { status } = await Location.requestForegroundPermissionsAsync();
   if (status === "granted") {
     return true;
@@ -13,13 +19,13 @@ export const requestLocationPermission = async () => {
       [
         { text: "Cancel", style: "cancel" },
         { text: "Open Settings", onPress: () => Linking.openSettings() },
-      ]
+      ],
     );
   }
   return false;
 };
 
-export const getUserLocation = async () => {
+export const getUserLocation = async (): Promise<Coordinates> => {
   const location = await Location.getCurrentPositionAsync();
   return {
     latitude: location.coords.latitude,
