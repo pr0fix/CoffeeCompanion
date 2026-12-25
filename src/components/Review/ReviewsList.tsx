@@ -1,13 +1,20 @@
-import React from "react";
 import { View, FlatList, Text, StyleSheet } from "react-native";
 import ReviewItem from "./ReviewItem";
+import { Review } from "../../types/models";
+
+type ReviewsListProps = {
+  reviews: Review[];
+  onRemovePress?: (reviewId: string) => void;
+  shopSelected?: boolean;
+  emptyMessage?: string;
+};
 
 const ReviewsList = ({
   reviews,
   onRemovePress,
   shopSelected,
   emptyMessage = "No reviews yet",
-}) => {
+}: ReviewsListProps) => {
   if (!reviews.length) {
     return (
       <View style={styles.emptyContainer}>

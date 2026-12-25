@@ -1,13 +1,15 @@
 import { View, Text, StyleSheet, Pressable } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
+import { Review } from "../../types/models";
 
-// Returns a review item card to be shown in list of reviews
-const ReviewItem = ({
-  item,
-  shopSelected,
-  onRemovePress,
-  showRemove = false,
-}) => {
+type ReviewItemProps = {
+  item: Review;
+  shopSelected?: boolean;
+  onRemovePress?: (reviewId: string) => void;
+  showRemove?: boolean;
+};
+
+const ReviewItem = ({ item, shopSelected, onRemovePress, showRemove = false }: ReviewItemProps) => {
   const formattedDate = new Date(item.createdAt).toLocaleDateString();
   return (
     <View style={styles.reviewCard}>
@@ -15,16 +17,11 @@ const ReviewItem = ({
         <Text style={styles.shopName}>{item.shopName}</Text>
         <Text style={styles.shopAddress}>{item.address}</Text>
         <Text style={styles.reviewDate}>{formattedDate}</Text>
-        {shopSelected && (
-          <Text style={styles.username}>Reviewed by: {item.username}</Text>
-        )}
+        {shopSelected && <Text style={styles.username}>Reviewed by: {item.username}</Text>}
         <Text style={styles.reviewText}>{item.text}</Text>
       </View>
       {showRemove && (
-        <Pressable
-          style={styles.deleteButton}
-          onPress={() => onRemovePress(item.id)}
-        >
+        <Pressable style={styles.deleteButton} onPress={() => onRemovePress(item.id)}>
           <Icon name="delete-outline" size={26} color="#FF0000" />
         </Pressable>
       )}
