@@ -1,8 +1,15 @@
 import { View, Text, StyleSheet } from "react-native";
 import useHandleFavorites from "../../hooks/useHandleFavorites";
 import FavoriteButton from "./FavoriteButton";
+import { Favorite } from "../../types/models";
 
-const FavoriteItem = ({ item, userId, favorites }) => {
+type FavoriteItemProps = {
+  item: Favorite;
+  userId: string;
+  favorites: Favorite[];
+};
+
+const FavoriteItem = ({ item, userId, favorites }: FavoriteItemProps) => {
   const { handleRemoveFavorite } = useHandleFavorites();
   const isFavorite = favorites?.some((favorite) => favorite.id === item.id);
 
@@ -18,10 +25,7 @@ const FavoriteItem = ({ item, userId, favorites }) => {
           <Text style={styles.shopAddress}>{item.address}</Text>
         </View>
         <View style={styles.buttonContainer}>
-          <FavoriteButton
-            onPress={handleFavoriteButtonPress}
-            isFavorite={isFavorite}
-          />
+          <FavoriteButton onPress={handleFavoriteButtonPress} isFavorite={isFavorite} />
         </View>
       </View>
     </View>

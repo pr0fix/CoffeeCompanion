@@ -1,9 +1,13 @@
-import React from "react";
 import { View, FlatList, Text, StyleSheet } from "react-native";
 import FavoriteItem from "./FavoriteItem";
+import { Favorite } from "../../types/models";
 
-// Favorites list component
-const FavoritesList = ({ favorites, userId }) => {
+type FavoritesListProps = {
+  favorites: Favorite[];
+  userId: string;
+};
+
+const FavoritesList = ({ favorites, userId }: FavoritesListProps) => {
   if (!favorites.length) {
     return (
       <View style={styles.emptyContainer}>
@@ -15,9 +19,7 @@ const FavoritesList = ({ favorites, userId }) => {
   return (
     <FlatList
       data={favorites}
-      renderItem={({ item }) => (
-        <FavoriteItem item={item} userId={userId} favorites={favorites} />
-      )}
+      renderItem={({ item }) => <FavoriteItem item={item} userId={userId} favorites={favorites} />}
       keyExtractor={(item) => item.id}
       scrollEnabled={false}
       contentContainerStyle={styles.container}
